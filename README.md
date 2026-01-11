@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Task Board System
 
-## Getting Started
+A task management system with multiple boards and tasks, built with Next.js 14, TypeScript, Prisma, and Tailwind CSS.
 
-First, run the development server:
+## Requirements
 
+- Node.js 18 or higher
+- npm (comes with Node.js)
+
+## Setup
+
+1. Install dependencies:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Set up the database:
+```bash
+npx prisma migrate dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run the development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework**: Next.js 14 with App Router
+- **Language**: TypeScript
+- **Database**: SQLite (via Prisma ORM)
+- **Styling**: Tailwind CSS
+- **ORM**: Prisma
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Dashboard (/)
+- View all boards as cards
+- Create new boards with name, description, and color
+- Delete boards (with confirmation)
+- Navigate to board detail pages
 
-## Deploy on Vercel
+### Board Detail (/board/[id])
+- View board information
+- Create new tasks with title, description, and priority
+- View tasks organized by status (To Do, In Progress, Done)
+- Change task status via dropdown
+- Edit task titles inline (click to edit)
+- Delete tasks (with confirmation)
+- Filter tasks by status
+- Sort tasks by created date, priority, or title
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Endpoints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Boards
+- `GET /api/boards` - Get all boards with task counts
+- `POST /api/boards` - Create a new board
+- `GET /api/boards/[id]` - Get a board with all its tasks
+- `PATCH /api/boards/[id]` - Update a board
+- `DELETE /api/boards/[id]` - Delete a board and all its tasks
+
+### Tasks
+- `GET /api/tasks` - Get all tasks (optional: ?boardId=xxx)
+- `POST /api/tasks` - Create a new task
+- `GET /api/tasks/[id]` - Get a single task
+- `PATCH /api/tasks/[id]` - Update a task
+- `DELETE /api/tasks/[id]` - Delete a task
+
+## Database Schema
+
+### Board
+- `id` - Primary key (CUID)
+- `name` - Board name (required)
+- `description` - Optional description
+- `color` - Optional color for visual identification
+- `createdAt` - Timestamp
+- `updatedAt` - Timestamp
+
+### Task
+- `id` - Primary key (CUID)
+- `boardId` - Foreign key to Board (cascade delete)
+- `title` - Task title (required)
+- `description` - Optional description
+- `status` - "todo" | "in_progress" | "done"
+- `priority` - "low" | "medium" | "high"
+- `dueDate` - Optional due date
+- `createdAt` - Timestamp
+- `updatedAt` - Timestamp
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── boards/
+│   │   │   ├── route.ts          # GET all, POST
+│   │   │   └── [id]/route.ts     # GET one, PATCH, DELETE
+│   │   └── tasks/
+│   │       ├── route.ts          # GET all, POST
+│   │       └── [id]/route.ts     # GET one, PATCH, DELETE
+│   ├── board/
+│   │   └── [id]/page.tsx         # Board detail page
+│   ├── layout.tsx
+│   ├── page.tsx                  # Dashboard
+│   └── globals.css
+├── components/
+│   ├── BoardCard.tsx
+│   ├── CreateBoardModal.tsx
+│   ├── CreateTaskForm.tsx
+│   ├── TaskCard.tsx
+│   └── TaskColumn.tsx
+├── lib/
+│   └── prisma.ts                 # Prisma client singleton
+└── types/
+    └── index.ts                  # TypeScript types
+```
